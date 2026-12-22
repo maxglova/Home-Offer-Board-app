@@ -48,6 +48,8 @@ In [Google Cloud Console](https://console.cloud.google.com/), create a project w
 
 - Columns are found by header name, so they can be reordered. Assumptions are read from `B3:B7`.
 - The `Excluded & Secondary` tab is not used.
+- The listing link comes from the hyperlink on `Property`, otherwise from a `Listing URL` column.
+- Rank, fit rating, pros and risks come from the Offer Board when it has those columns, otherwise from the fit tab.
 - The fit tab is joined by MLS # if it has that column, otherwise by address. Mismatches are listed in the app under "Sheet items to check".
 - Home type comes from a `Home Type` column if you add one to the Offer Board, otherwise from the wording of the notes (ranch, townhome, bi-level and so on).
 - Photos come from a `Photo URL` column if you add one, otherwise from Google Street View by address. Homes with neither show an outline house.
@@ -55,4 +57,4 @@ In [Google Cloud Console](https://console.cloud.google.com/), create a project w
 - What-if changes stay in the browser. Max price scales tax with price at the listing's effective rate, like the Sheet's `Max @` column.
 - A trigger alert uses the first price in the `Trigger` or `Target Offer` cell. A trigger with no price in it never alerts.
 - The rate alert compares `B3` with the most recent different rate in `Rate & Change Log`, using only the benchmark marked `(Primary)` when there is one. "Pending" counts as under contract.
-- Disqualify sets `Status`, `Disqualified`, `Disqualify Reason` and `Disqualified Date` (the last three columns are created on first use) and appends a log row. Restore sets `Status` to `Active`, whatever it was before.
+- Disqualify sets `Status`, `Disqualified`, `Disqualify Reason` and `Disqualified Date` (the last three columns are created on first use) and appends a log row. If those columns are later removed, the reason and date are read from the log. Restore sets `Status` to `Active`, whatever it was before.

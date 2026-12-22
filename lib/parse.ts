@@ -139,6 +139,17 @@ function parseLog(grid: Cell[][]): ChangeLog {
   return { headers, rows };
 }
 
+/** Recovers the reason and date when the Offer Board was rebuilt without its disqualify columns. */
+function reasonFromLog(log: ChangeLog, l: Listing): Partial<Listing> {
+  for (const row of log.rows) {
+    const reason = row.map((c) => c.match(/Disqualified: (.+)/s)?.[1]).find(Boolean);
+    if (!reason || !row.some((c) => c.includes(l.property))) continue;
+    const date = log.headers.findIndex((x) => norm(x).startsWith("date"));
+    return { disqualifyReason: reason, disqualifiedDate: l.disqualifiedDate || (row[date] ?? "") };
+  }
+  return {};
+}
+
 export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Board {
   const warnings: string[] = [];
   const h = findHeader(raw.offer, ["property", "status"]);
@@ -153,18 +164,23 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
     const listPrice = toNumber(get(r, "listprice"));
     if (!property || (!mls && listPrice === null)) return; // blank or footnote row
     const fit = matchFit(fits, mls, property);
-    if (fits.length && !fit) warnings.push(`${property} has no matching row on Best-to-Worst Fit.`);
+    // The Offer Board wins when it carries its own rank and fit columns.
+    const rank = toNumber(get(r, "rank")) ?? fit?.rank ?? null;
+    const pros = text(get(r, "whyitfits", "pros")) || (fit?.pros ?? "");
+    const risks = text(get(r, "keyrisks", "risks")) || (fit?.risks ?? "");
+    if (fits.length && !fit && rank === null) warnings.push(`${property} has no matching row on Best-to-Worst Fit.`);
     const status = text(get(r, "status"));
     const annualTax = toNumber(get(r, "annualtax"));
     listings.push({
       key: mls || property,
       property,
-      url: /^https?:\/\//i.test(raw.links[h + 1 + i] ?? "") ? raw.links[h + 1 + i] : null,
+      url: webUrl(raw.links[h + 1 + i] ?? "") ?? webUrl(text(get(r, "listingurl", "listinglink"))),
       zip: property.match(/\b80\d{3}\b/g)?.at(-1) ?? null,
       mls,
       tier: text(get(r, "tier")),
-      homeType: text(get(r, "hometype", "propertytype")) || typeFromNotes(text(get(r, "keynotes")), fit?.pros ?? "", fit?.risks ?? ""),
-      photo: webUrl(text(get(r, "photo", "image"))),
+      homeType: text(get(r, "hometype", "propertytype")) || typeFromNotes(text(get(r, "keynotes")), pros, risks),
+      // A plain "Photo" column may hold an in-cell picture, which has no address to read.
+      photo: webUrl(text(get(r, "photourl", "imageurl", "photo", "image"))),
       status,
       listPrice,
       dom: toNumber(get(r, "dom")),
@@ -180,10 +196,10 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
       walkAbove: money(get(r, "walkabove")),
       trigger: money(get(r, "trigger")),
       keyNotes: text(get(r, "keynotes")),
-      rank: fit?.rank ?? null,
-      fitRating: fit?.rating ?? "",
-      pros: fit?.pros ?? "",
-      risks: fit?.risks ?? "",
+      rank,
+      fitRating: text(get(r, "fitrating")) || (fit?.rating ?? ""),
+      pros,
+      risks,
       nextMove: fit?.next ?? "",
       disqualified: norm(status) === "disqualified" || norm(get(r, "disqualified")) === "true",
       disqualifyReason: text(get(r, "disqualifyreason")),
@@ -191,5 +207,7 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
     });
   });
 
-  return { source, streetView: false, assumptions: parseAssumptions(raw.offer, warnings), listings, log: parseLog(raw.log), warnings };
+  const log = parseLog(raw.log);
+  for (const l of listings) if (l.disqualified && !l.disqualifyReason) Object.assign(l, reasonFromLog(log, l));
+  return { source, streetView: false, assumptions: parseAssumptions(raw.offer, warnings), listings, log, warnings };
 }
