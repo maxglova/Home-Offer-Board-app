@@ -209,5 +209,5 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
 
   const log = parseLog(raw.log);
   for (const l of listings) if (l.disqualified && !l.disqualifyReason) Object.assign(l, reasonFromLog(log, l));
-  return { source, streetView: false, assumptions: parseAssumptions(raw.offer, warnings), listings, log, warnings };
+  return { source, streetView: false, version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local", assumptions: parseAssumptions(raw.offer, warnings), listings, log, warnings };
 }

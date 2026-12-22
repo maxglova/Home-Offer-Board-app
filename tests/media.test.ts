@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { typeFromNotes, webUrl } from "@/lib/media";
+import { relayable, typeFromNotes, webUrl } from "@/lib/media";
 import { parseBoard } from "@/lib/parse";
 import { sampleRaw } from "@/lib/sample";
 
@@ -19,4 +19,11 @@ it("prefers the Home Type and Photo URL columns", () => {
 it("accepts only web addresses as photos", () => {
   expect(webUrl("javascript:alert(1)")).toBeNull();
   expect(webUrl("")).toBeNull();
+});
+
+it("relays only from known photo hosts over https", () => {
+  expect(relayable("https://ap.rdcpix.com/a.webp")).toBe(true);
+  expect(relayable("https://photos.zillowstatic.com/fp/a.webp")).toBe(true);
+  for (const u of ["http://ap.rdcpix.com/a", "https://ap.rdcpix.com:8080/a", "https://evilrdcpix.com/a", "https://rdcpix.com.evil.com/a", "https://ap.rdcpix.com@evil.com/a", "http://169.254.169.254/", ""])
+    expect(relayable(u)).toBe(false);
 });

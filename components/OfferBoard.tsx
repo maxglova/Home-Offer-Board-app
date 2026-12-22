@@ -236,6 +236,9 @@ export function OfferBoard() {
           ) : <p className={empty}>The Rate &amp; Change Log tab is empty.</p>)}
         </section>
       </div>
+      <footer className="text-xs text-soft">
+        Version {board.version}. Photo links found in the Sheet: {board.listings.filter((l) => l.photo).length} of {board.listings.length}.
+      </footer>
     </main>
   );
 }

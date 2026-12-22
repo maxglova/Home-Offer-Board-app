@@ -52,7 +52,7 @@ In [Google Cloud Console](https://console.cloud.google.com/), create a project w
 - Rank, fit rating, pros and risks come from the Offer Board when it has those columns, otherwise from the fit tab.
 - The fit tab is joined by MLS # if it has that column, otherwise by address. Mismatches are listed in the app under "Sheet items to check".
 - Home type comes from a `Home Type` column if you add one to the Offer Board, otherwise from the wording of the notes (ranch, townhome, bi-level and so on).
-- Photos come from a `Photo URL` column if you add one, otherwise from Google Street View by address. Homes with neither show an outline house.
+- Photos come from a `Photo URL` column if you add one, otherwise from Google Street View by address. If the browser cannot load a photo from Realtor.com, Zillow or Redfin's image hosts, the app's server fetches it instead. Homes with no photo show an outline house marked "No photo link" or "Photo blocked". The page footer shows the running version and how many photo links were found.
 - Rank is renumbered `#1` to `#N` over active listings, in the Sheet's order.
 - What-if changes stay in the browser. Max price scales tax with price at the listing's effective rate, like the Sheet's `Max @` column.
 - A trigger alert uses the first price in the `Trigger` or `Target Offer` cell. A trigger with no price in it never alerts.

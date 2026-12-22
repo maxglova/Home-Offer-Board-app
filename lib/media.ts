@@ -24,3 +24,11 @@ export function webUrl(s: string): string | null {
     return null;
   }
 }
+
+/** Photo hosts the server may fetch from. An open list would let the app be used to reach other systems. */
+export function relayable(url: string): boolean {
+  const safe = webUrl(url);
+  if (!safe) return false;
+  const { protocol, hostname, port } = new URL(safe);
+  return protocol === "https:" && !port && /(^|\.)(rdcpix\.com|zillowstatic\.com|cdn-redfin\.com)$/.test(hostname);
+}

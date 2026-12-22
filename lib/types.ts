@@ -53,6 +53,8 @@ export interface Board {
   source: "sheet" | "sample";
   /** True when the server can supply Street View images. */
   streetView: boolean;
+  /** Commit the server was built from, or "local". */
+  version: string;
   assumptions: Assumptions;
   listings: Listing[];
   log: ChangeLog;
