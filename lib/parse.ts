@@ -1,3 +1,4 @@
+import { typeFromNotes, webUrl } from "./media";
 import type { Assumptions, Board, Cell, ChangeLog, Listing, RawBoard } from "./types";
 
 const norm = (v: Cell | undefined) => String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -162,6 +163,8 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
       zip: property.match(/\b80\d{3}\b/g)?.at(-1) ?? null,
       mls,
       tier: text(get(r, "tier")),
+      homeType: text(get(r, "hometype", "propertytype")) || typeFromNotes(text(get(r, "keynotes")), fit?.pros ?? "", fit?.risks ?? ""),
+      photo: webUrl(text(get(r, "photo", "image"))),
       status,
       listPrice,
       dom: toNumber(get(r, "dom")),
@@ -188,5 +191,5 @@ export function parseBoard(raw: RawBoard, source: Board["source"] = "sheet"): Bo
     });
   });
 
-  return { source, assumptions: parseAssumptions(raw.offer, warnings), listings, log: parseLog(raw.log), warnings };
+  return { source, streetView: false, assumptions: parseAssumptions(raw.offer, warnings), listings, log: parseLog(raw.log), warnings };
 }

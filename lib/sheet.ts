@@ -30,5 +30,6 @@ export async function callSheet<T>(payload: Record<string, unknown>): Promise<T>
 
 export async function loadBoard(): Promise<Board> {
   if (!sheetConnected()) return parseBoard(sampleRaw, "sample");
-  return parseBoard(await callSheet<RawBoard>({ action: "read" }));
+  const board = parseBoard(await callSheet<RawBoard>({ action: "read" }));
+  return { ...board, streetView: Boolean(process.env.GOOGLE_MAPS_API_KEY) };
 }

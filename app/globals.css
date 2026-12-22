@@ -14,6 +14,11 @@
   --color-bad-bg: #fbe4e1;
   --color-warn: #7a4a00;
   --color-warn-bg: #fdecc8;
+  --color-fit-strong: #14693f;
+  --color-fit-good: #1d6a94;
+  --color-fit-conditional: #96590a;
+  --color-fit-watch: #5f6b78;
+  --color-fit-poor: #ad2c27;
 }
 
 body { background: var(--color-page); color: var(--color-ink); font-variant-numeric: tabular-nums; }

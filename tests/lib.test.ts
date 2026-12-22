@@ -48,7 +48,7 @@ describe("board", () => {
   it("joins the two tabs and finds zips", () => {
     expect(board.listings).toHaveLength(5);
     expect(board.warnings).toEqual([]);
-    expect(board.listings[2]).toMatchObject({ zip: "80401", rank: 4, fitRating: "Stretch" });
+    expect(board.listings[2]).toMatchObject({ zip: "80401", rank: 4, fitRating: "Watch Only" });
     expect(board.listings[4]).toMatchObject({ disqualified: true, disqualifyReason: "Over Budget" });
   });
   it("matches by street when the fit tab has no MLS column", () => {

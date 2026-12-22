@@ -15,6 +15,10 @@ export interface Listing {
   zip: string | null;
   mls: string;
   tier: string;
+  /** From the Home Type column, else read from the notes. Empty when neither says. */
+  homeType: string;
+  /** From the Photo URL column. Street View is used when this is null. */
+  photo: string | null;
   status: string;
   listPrice: number | null;
   dom: number | null;
@@ -47,6 +51,8 @@ export interface ChangeLog {
 
 export interface Board {
   source: "sheet" | "sample";
+  /** True when the server can supply Street View images. */
+  streetView: boolean;
   assumptions: Assumptions;
   listings: Listing[];
   log: ChangeLog;

@@ -182,7 +182,7 @@ export function OfferBoard() {
                   </select>
                 </label>
               </div>
-              <div aria-hidden className={`hidden gap-x-3 border-b border-line px-4 py-2 text-xs font-medium text-soft lg:grid ${COLUMNS}`}>
+              <div aria-hidden className={`hidden gap-x-3 border-b border-line px-4 py-2 text-xs font-medium text-soft xl:grid ${COLUMNS}`}>
                 <span className="text-center">Rank</span><span>Property</span>
                 {["List price", "PITI / mo", "Vs. cap", "Eff. tax", "DOM", "Target offer", ""].map((h, i) => <span key={i} className="text-right">{h}</span>)}
               </div>
@@ -190,7 +190,7 @@ export function OfferBoard() {
                 <ol>
                   {shown.map(({ listing, position }) => (
                     <ListingRow
-                      key={listing.key} listing={listing} position={position} assumptions={a}
+                      key={listing.key} listing={listing} photo={listing.photo ?? (board.streetView ? `/api/street-view?address=${encodeURIComponent(listing.property)}` : null)} position={position} assumptions={a}
                       saving={saving.includes(listing.key)} onDisqualify={(r) => change(listing, "disqualify", r)}
                     />
                   ))}

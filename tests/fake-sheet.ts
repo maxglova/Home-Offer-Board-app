@@ -21,7 +21,7 @@ export function fakeSheet(strictStatus = false) {
       const shown = (c: unknown) => (typeof c === "number" && c < 1 ? (c * 100).toFixed(2) + "%" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c));
       return { getValues: values, getDisplayValues: () => values().map((r) => r.map(shown)) };
     },
-    getMaxColumns: () => columns,
+    getMaxColumns: () => (columns = Math.max(columns, ...g.map((r) => r.length))),
     insertColumnAfter: () => { columns++; },
     appendRow: (r: unknown[]) => { g.push(r); },
     getRange: (r: number, c: number) => ({
