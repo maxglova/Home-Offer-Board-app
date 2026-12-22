@@ -47,11 +47,13 @@ function today_() {
   return Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd');
 }
 
-function grid_(book, sheet) {
-  var zone = book.getSpreadsheetTimeZone();
-  return sheet.getDataRange().getValues().map(function (row) {
-    return row.map(function (c) {
-      return Object.prototype.toString.call(c) === '[object Date]' ? Utilities.formatDate(c, zone, 'yyyy-MM-dd') : c;
+/** Cell values, with dates as the Sheet displays them so no time zone is involved. */
+function grid_(sheet) {
+  var range = sheet.getDataRange();
+  var shown = range.getDisplayValues();
+  return range.getValues().map(function (row, r) {
+    return row.map(function (c, i) {
+      return Object.prototype.toString.call(c) === '[object Date]' ? shown[r][i] : c;
     });
   });
 }
@@ -68,7 +70,7 @@ function header_(values) {
 function read_() {
   var book = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = tab_(book, 'Offer Board');
-  var offer = grid_(book, sheet);
+  var offer = grid_(sheet);
   var col = header_(offer).names.indexOf('property') + 1;
   var range = sheet.getRange(1, col, offer.length, 1);
   var rich = range.getRichTextValues();
@@ -86,7 +88,7 @@ function read_() {
   return {
     offer: offer,
     links: links,
-    fit: grid_(book, tab_(book, 'Best-to-Worst Fit')),
+    fit: grid_(tab_(book, 'Best-to-Worst Fit')),
     // As displayed, so a rate reads 7.40% rather than 0.074.
     log: tab_(book, 'Rate & Change Log').getDataRange().getDisplayValues()
   };

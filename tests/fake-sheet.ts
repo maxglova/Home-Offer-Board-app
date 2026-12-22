@@ -18,7 +18,7 @@ export function fakeSheet(strictStatus = false) {
     getDataRange: () => {
       const width = Math.max(...g.map((r) => r.length));
       const values = () => g.map((r) => Array.from({ length: width }, (_, i) => r[i] ?? ""));
-      const shown = (c: unknown) => (typeof c === "number" && c < 1 ? (c * 100).toFixed(2) + "%" : String(c));
+      const shown = (c: unknown) => (typeof c === "number" && c < 1 ? (c * 100).toFixed(2) + "%" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c));
       return { getValues: values, getDisplayValues: () => values().map((r) => r.map(shown)) };
     },
     getMaxColumns: () => columns,
@@ -35,10 +35,10 @@ export function fakeSheet(strictStatus = false) {
     }),
   });
   const ctx = createContext({
-    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSpreadsheetTimeZone: () => "America/Denver", getSheetByName: (n: string) => (tabs[n] ? sheet(tabs[n]) : null) }) },
+    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSpreadsheetTimeZone: () => null, getSheetByName: (n: string) => (tabs[n] ? sheet(tabs[n]) : null) }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => "secret" }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    Utilities: { formatDate: (d: Date) => d.toISOString().slice(0, 10) },
+    Utilities: { formatDate: (d: Date, zone: unknown) => { if (typeof zone !== "string") throw new Error("Invalid argument: timeZone"); return d.toISOString().slice(0, 10); } },
     ContentService: { MimeType: { JSON: "json" }, createTextOutput: (s: string) => ({ setMimeType: () => s }) },
   });
   runInContext(readFileSync(new URL("../apps-script/Code.gs", import.meta.url), "utf8"), ctx);

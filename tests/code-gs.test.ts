@@ -58,3 +58,10 @@ it("treats a lone dash as an empty cell", () => {
   s.tabs["Offer Board"][9][8] = "—";
   expect(parseBoard(s.post({ action: "read" }).data).listings[0].sqftNote).toBe("");
 });
+
+it("reads date cells even when the Sheet reports no time zone", () => {
+  const s = fakeSheet();
+  s.post({ action: "disqualify", key: "SAMPLE-1", reason: "Over Budget" });
+  s.tabs["Offer Board"][9][23] = new Date("2026-01-09T00:00:00Z");
+  expect(parseBoard(s.post({ action: "read" }).data).listings[0].disqualifiedDate).toBe("2026-01-09");
+});
