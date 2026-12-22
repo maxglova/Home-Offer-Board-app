@@ -1,0 +1,51 @@
+# Offer Board
+
+A private, read-and-track view of the Denver home search Sheet: ranked listings, live what-if payments, alerts, and a disqualify/restore flow that writes back to the Sheet.
+
+Built with Next.js, Tailwind CSS and a Google Apps Script endpoint. Without configuration it runs on invented sample data.
+
+## Run locally
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+`npm test` covers the payment math, Sheet parsing, alerts, and the Apps Script code against an in-memory spreadsheet.
+
+## Connect the Sheet
+
+1. Open the Sheet, then **Extensions > Apps Script**. Start from the Sheet's own menu, because the script reads whichever Sheet it is attached to. Replace the default code with [`apps-script/Code.gs`](apps-script/Code.gs).
+2. In **Project Settings > Script properties**, add `API_TOKEN` with a long random value (`openssl rand -hex 32` makes one).
+3. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Copy the URL ending in `/exec`. "Anyone" is needed so the server can reach it; requests without the token are refused.
+4. Copy `.env.example` to `.env.local` and fill in the three values.
+
+After editing `Code.gs`, use **Deploy > Manage deployments > Edit > New version**; saving alone does not update the live endpoint.
+
+If the `Status` column has a dropdown that rejects other values, add `Disqualified` to it.
+
+## Deploy to Vercel
+
+Import the repository and set these environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `APPS_SCRIPT_URL` | The `/exec` URL |
+| `APPS_SCRIPT_TOKEN` | Same value as `API_TOKEN` |
+| `APP_PASSWORD` | Password for the site (any username) |
+
+The token stays on the server. Once the Sheet is connected, a production deployment refuses to serve anything until `APP_PASSWORD` is set, because otherwise anyone with the link could read the board and write disqualifications.
+
+## How it reads and writes
+
+- Columns are found by header name, so they can be reordered. Assumptions are read from `B3:B7`.
+- The `Excluded & Secondary` tab is not used.
+- The fit tab is joined by MLS # if it has that column, otherwise by address. Mismatches are listed in the app under "Sheet items to check".
+- Rank is renumbered `#1` to `#N` over active listings, in the Sheet's order.
+- What-if changes stay in the browser. Max price scales tax with price at the listing's effective rate, like the Sheet's `Max @` column.
+- A trigger alert uses the first price in the `Trigger` or `Target Offer` cell. A trigger with no price in it never alerts.
+- The rate alert compares `B3` with the most recent different rate in `Rate & Change Log`, using only the benchmark marked `(Primary)` when there is one. "Pending" counts as under contract.
+- Disqualify sets `Status`, `Disqualified`, `Disqualify Reason` and `Disqualified Date` (the last three columns are created on first use) and appends a log row. Restore sets `Status` to `Active`, whatever it was before.
